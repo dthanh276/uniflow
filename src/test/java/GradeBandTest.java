@@ -1,26 +1,34 @@
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GradeBandTest {
-    @Test
-    void boundaries_mapToCorrectBand() {
-        assertEquals(GradeBand.HD, GradeBand.fromMark(100));
-        assertEquals(GradeBand.D, GradeBand.fromMark(84));
-        assertEquals(GradeBand.D, GradeBand.fromMark(75));
-        assertEquals(GradeBand.C, GradeBand.fromMark(74));
-        assertEquals(GradeBand.P, GradeBand.fromMark(50));
-        assertEquals(GradeBand.F, GradeBand.fromMark(49));
-        assertEquals(GradeBand.F, GradeBand.fromMark(0));
+    @ParameterizedTest 
+    @CsvSource({
+        "HD,100",
+        "HD,85",
+        "D,84",
+        "D,75",
+        "C,74",
+        "C,65",
+        "P,64",
+        "P,50",
+        "F,49",
+        "F,0"
+    })
+    void boundaries_mapToCorrectBand(GradeBand expected,int mark) {
+        assertEquals(expected, GradeBand.fromMark(mark));
+        
     }
 
-    @Test
-    void moreThan100_valueCheck() {
-        assertThrows(IllegalArgumentException.class, () -> GradeBand.fromMark(101));
+    @ParameterizedTest 
+    @ValueSource(ints = {101,-1})
+    void fromMark_rejectsOutofRange(int mark) {
+        assertThrows(IllegalArgumentException.class, () -> GradeBand.fromMark(mark));
     }
 
-    @Test
-    void lessThan0_valueCheck() {
-        assertThrows(IllegalArgumentException.class, () -> GradeBand.fromMark(-1));
-    }
+
 
 }
