@@ -1,4 +1,7 @@
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
@@ -59,5 +62,12 @@ class AssessmentTest {
     void daysUntilDue_throwsWhenNoDueDate() {
         Assessment a = new Assessment("Quiz", 20.0, 80.0, null);
         assertThrows(IllegalStateException.class, () -> a.daysUntilDue(LocalDate.of(2026, 11, 18)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { -5.0, 120.0 })
+    void constructor_invalidHurdle_throws(double hurdle) {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30), hurdle));
     }
 }

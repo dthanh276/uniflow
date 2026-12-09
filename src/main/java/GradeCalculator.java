@@ -1,5 +1,4 @@
 import java.util.List;
-import java.util.Map;
 
 public class GradeCalculator {
     public double bankedMark(List<Assessment> assessments) {
@@ -36,6 +35,21 @@ public class GradeCalculator {
             throw new IllegalStateException("Your mark is finalized");
         double required = pointsNeeded / weightLeft * 100;
         return required;
+    }
 
+    public HurdleStatus hurdleStatus(List<Assessment> assessments) {
+        boolean isPending = false;
+        for (Assessment a : assessments) {
+            if (a.getHurdle() == null)
+                continue;
+            if (a.isMarked()) {
+                if (a.getMark() < a.getHurdle())
+                    return HurdleStatus.FAILED;
+            }else isPending = true;
+        }
+        if (isPending) {
+            return HurdleStatus.PENDING;
+        }
+        return HurdleStatus.PASSED;
     }
 }

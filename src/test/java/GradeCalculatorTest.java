@@ -60,7 +60,8 @@ public class GradeCalculatorTest {
                 () -> assertEquals(34.0, calculator.bankedMark(list), 0.001),
                 () -> assertEquals(84.0, calculator.highestAchievable(list), 0.001));
     }
-        @Test
+
+    @Test
     void required_oneFinalLeft_target75_needs82() {
         List<Assessment> list = List.of(
                 new Assessment("Quiz", 20.0, 80.0, LocalDate.of(2026, 12, 1)),
@@ -126,5 +127,78 @@ public class GradeCalculatorTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> calculator.requiredOnRemaining(list, 120));
+    }
+
+    @Test
+    void hurdle_noHurdles_passed() {
+        List<Assessment> list = List.of(
+                new Assessment("Quiz", 50.0, 20.0, LocalDate.of(2026, 12, 1)),
+                new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30)));
+
+        assertEquals(HurdleStatus.PASSED, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_markAboveHurdle_passed() {
+        List<Assessment> list = List.of(
+                new Assessment("Final", 50.0, 60.0, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.PASSED, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_markBelowHurdle_failed() {
+        List<Assessment> list = List.of(
+                new Assessment("Final", 50.0, 30.0, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.FAILED, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_markExactlyAtHurdle_passed() {
+        List<Assessment> list = List.of(
+                new Assessment("Final", 50.0, 40.0, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.PASSED, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_notMarkedYet_pending() {
+        List<Assessment> list = List.of(
+                new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.PENDING, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_onePassedOnePending_pending() {
+        List<Assessment> list = List.of(
+                new Assessment("Practical", 30.0, 70.0, LocalDate.of(2026, 12, 1), 50.0),
+                new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.PENDING, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_oneFailedOnePending_failed() {
+        List<Assessment> list = List.of(
+                new Assessment("Practical", 30.0, 20.0, LocalDate.of(2026, 12, 1), 50.0),
+                new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30), 40.0));
+
+        assertEquals(HurdleStatus.FAILED, calculator.hurdleStatus(list));
+    }
+
+    @Test
+    void hurdle_emptyList_passed() {
+        assertEquals(HurdleStatus.PASSED, calculator.hurdleStatus(List.of()));
+    }
+
+    @Test
+    void hurdle_pendingFirstThenFailed_failed() {
+        List<Assessment> list = List.of(
+                new Assessment("Final", 50.0, null, LocalDate.of(2026, 12, 30), 40.0),
+                new Assessment("Practical", 30.0, 20.0, LocalDate.of(2026, 12, 1), 50.0));
+
+        assertEquals(HurdleStatus.FAILED, calculator.hurdleStatus(list));
     }
 }
