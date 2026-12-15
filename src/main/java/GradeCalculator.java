@@ -52,4 +52,14 @@ public class GradeCalculator {
         }
         return HurdleStatus.PASSED;
     }
+    public int finalMark(List<Assessment> assessments){
+        if (assessments.isEmpty()) throw new IllegalStateException("All asessments are not markeed");
+        for (Assessment a:assessments){
+            if (!a.isMarked()) throw new IllegalStateException("Some assessments are not marked");
+        }
+        double banked = bankedMark(assessments);
+        double cleaned = Math.round(banked*1000000)/1000000.0;
+        int rounded = (int) Math.round(cleaned);
+        return rounded;
+    }
 }
