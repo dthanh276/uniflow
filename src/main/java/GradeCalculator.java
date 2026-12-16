@@ -62,4 +62,8 @@ public class GradeCalculator {
         int rounded = (int) Math.round(cleaned);
         return rounded;
     }
+    public GradeBand finalGradeBand(List<Assessment> assessments){
+        int mark = finalMark(assessments);
+        return GradeBand.fromMark(mark);
+    }
 }
