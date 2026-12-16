@@ -52,4 +52,27 @@ class FinalMarkTest {
     void emptyList_throwsIllegalState() {
         assertThrows(IllegalStateException.class, () -> calc.finalMark(List.of()));
     }
+
+    @Test
+    void finalGradeBand_clearlyInsideBand_isHD() {
+        assertEquals(GradeBand.HD, calc.finalGradeBand(single(95.0)));
+    }
+
+    @Test
+    void finalGradeBand_roundingLiftsIntoHigherBand_isHD() {
+        assertEquals(GradeBand.HD, calc.finalGradeBand(single(84.5)));
+    }
+
+    @Test
+    void finalGradeBand_justBelowRoundingPoint_staysD() {
+        assertEquals(GradeBand.D, calc.finalGradeBand(single(84.4)));
+    }
+
+    @Test
+    void finalGradeBand_pendingAssessment_throwsIllegalState() {
+        List<Assessment> list = List.of(
+                new Assessment("Quiz", 30, 80.0, null),
+                new Assessment("Final", 70, null, null));
+        assertThrows(IllegalStateException.class, () -> calc.finalGradeBand(list));
+    }
 }
