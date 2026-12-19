@@ -1,3 +1,5 @@
+package com.harry.uniflow;
+
 public enum GradeBand {
     // must be in descending order 
     HD(85), D(75), C(65), P(50), F(0);
