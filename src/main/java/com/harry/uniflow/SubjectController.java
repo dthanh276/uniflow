@@ -20,9 +20,9 @@ public class SubjectController {
         this.subjectRepository = subjectRepository;
     
     }
-    @ExceptionHandler(IllegalStateException.class)
+    @ExceptionHandler(DuplicateSubjectException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public String handleConflict(IllegalStateException e){
+    public String handleConflict(DuplicateSubjectException e){
         return e.getMessage();
     }
     @GetMapping("/subjects")

@@ -12,7 +12,7 @@ public class SubjectRepository {
 
     public void save(Subject subject){
         String code = subject.code().toUpperCase();
-        if (subjects.containsKey(code)) throw new IllegalStateException("Subject already exists:" + subject.code());
+        if (subjects.containsKey(code)) throw new DuplicateSubjectException(code);
         subjects.put(code,subject);
     }
 
