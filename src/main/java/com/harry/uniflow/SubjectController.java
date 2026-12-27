@@ -9,16 +9,22 @@ import java.util.List;
 
 @RestController
 public class SubjectController {
-    private final List<Subject> subjects = List.of(
-        new Subject("COMP2021","DSA"),
-        new Subject("COMP2019","OSP"));
-    @GetMapping("/subjects")
-    public List<Subject> getAllSubjects(){
-        return subjects;
+    private final SubjectRepository subjectRepository;
+
+    public SubjectController(SubjectRepository subjectRepository) {
+        this.subjectRepository = subjectRepository;
+        subjectRepository.save(new Subject("COMP2021", "DSA"));
+        subjectRepository.save(new Subject("COMP2019", "OSP"));
     }
+
+    @GetMapping("/subjects")
+    public List<Subject> getAllSubjects() {
+        return subjectRepository.findAll();
+    }
+
     @GetMapping("/subjects/{code}")
-    public ResponseEntity<Subject> getSubject(@PathVariable String code){
-        Optional<Subject> subject = subjects.stream().filter(s->s.code().equalsIgnoreCase(code)).findFirst();
+    public ResponseEntity<Subject> getSubject(@PathVariable String code) {
+        Optional<Subject> subject = subjectRepository.findByCode(code);
         return ResponseEntity.of(subject);
     }
 }
