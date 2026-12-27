@@ -1,9 +1,12 @@
 package com.harry.uniflow;
+import org.springframework.stereotype.Repository;
 
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+
+@Repository
 public class SubjectRepository {
     private final Map<String,Subject> subjects = new HashMap<>();
 
