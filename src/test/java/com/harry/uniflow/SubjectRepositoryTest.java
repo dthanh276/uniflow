@@ -33,7 +33,7 @@ class SubjectRepositoryTest {
         repository.save(subject);
         Subject duplicate = new Subject("comp2021", "Other Name");
 
-        assertThrows(IllegalStateException.class, () -> repository.save(duplicate));
+        assertThrows(DuplicateSubjectException.class, () -> repository.save(duplicate));
         assertEquals(Optional.of(subject), repository.findByCode("COMP2021"));
     }
 
