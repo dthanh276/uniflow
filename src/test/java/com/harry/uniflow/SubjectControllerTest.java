@@ -96,4 +96,39 @@ public class SubjectControllerTest {
         mockMvc.perform(get("/subjects"))
                 .andExpect(jsonPath("$.length()").value(0));
     }
+        private void saveComp2021() throws Exception {
+        mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
+                {"code":"COMP2021","name":"DSA"}
+                """))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void delete_existing_returns204AndRemovesIt() throws Exception {
+        saveComp2021();
+
+        mockMvc.perform(delete("/subjects/comp2021")).andExpect(status().isNoContent());
+        mockMvc.perform(get("/subjects/COMP2021")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_neverSaved_returns404() throws Exception {
+        mockMvc.perform(delete("/subjects/COMP9999")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_twice_secondReturns404() throws Exception {
+        saveComp2021();
+
+        mockMvc.perform(delete("/subjects/COMP2021")).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/subjects/COMP2021")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_thenSaveAgain_returns201() throws Exception {
+        saveComp2021();
+        mockMvc.perform(delete("/subjects/COMP2021")).andExpect(status().isNoContent());
+
+        saveComp2021();
+    }
 }

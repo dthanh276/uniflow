@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,22 +26,25 @@ public class SubjectController {
 
     public SubjectController(SubjectRepository subjectRepository) {
         this.subjectRepository = subjectRepository;
-    
+
     }
+
     @ExceptionHandler(DuplicateSubjectException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public String handleConflict(DuplicateSubjectException e){
+    public String handleConflict(DuplicateSubjectException e) {
         return e.getMessage();
     }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String,String> handleValidation(MethodArgumentNotValidException e){
-        Map<String,String> errors = new HashMap<>();
-        for(FieldError error:e.getBindingResult().getFieldErrors()){
-            errors.put(error.getField(),error.getDefaultMessage());
+    public Map<String, String> handleValidation(MethodArgumentNotValidException e) {
+        Map<String, String> errors = new HashMap<>();
+        for (FieldError error : e.getBindingResult().getFieldErrors()) {
+            errors.put(error.getField(), error.getDefaultMessage());
         }
         return errors;
     }
+
     @GetMapping("/subjects")
     public List<Subject> getAllSubjects() {
         return subjectRepository.findAll();
@@ -51,11 +55,21 @@ public class SubjectController {
         Optional<Subject> subject = subjectRepository.findByCode(code);
         return ResponseEntity.of(subject);
     }
+
     @PostMapping("/subjects")
     @ResponseStatus(HttpStatus.CREATED)
-    public Subject create(@Valid @RequestBody CreateSubjectRequest request){
-        Subject subject = new Subject(request.code(),request.name());
+    public Subject create(@Valid @RequestBody CreateSubjectRequest request) {
+        Subject subject = new Subject(request.code(), request.name());
         subjectRepository.save(subject);
         return subject;
     }
+
+    @DeleteMapping("/subjects/{code}")
+    public ResponseEntity<Void> delete(@PathVariable String code) {
+        if (subjectRepository.delete(code)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
 }

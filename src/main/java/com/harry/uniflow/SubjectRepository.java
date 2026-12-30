@@ -1,4 +1,5 @@
 package com.harry.uniflow;
+
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
@@ -8,22 +9,27 @@ import java.util.Optional;
 
 @Repository
 public class SubjectRepository {
-    private final Map<String,Subject> subjects = new HashMap<>();
+    private final Map<String, Subject> subjects = new HashMap<>();
 
-    public void save(Subject subject){
+    public void save(Subject subject) {
         String code = subject.code().toUpperCase();
-        if (subjects.containsKey(code)) throw new DuplicateSubjectException(code);
-        subjects.put(code,subject);
+        if (subjects.containsKey(code))
+            throw new DuplicateSubjectException(code);
+        subjects.put(code, subject);
     }
 
-    public List<Subject> findAll(){
+    public List<Subject> findAll() {
         List<Subject> result = List.copyOf(subjects.values());
         return result;
     }
 
-    public Optional<Subject> findByCode(String code){
+    public Optional<Subject> findByCode(String code) {
         Subject result = subjects.get(code.toUpperCase());
         return Optional.ofNullable(result);
+    }
+
+    public boolean delete(String code) {
+        return subjects.remove(code.toUpperCase()) != null;
     }
 
 }
