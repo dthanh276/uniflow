@@ -36,11 +36,19 @@ class SubjectTest {
         assertThrows(IllegalArgumentException.class, () -> new Subject(" ", "Intro"));
     }
 
-    @Test 
+    @Test
     void sortByCode_ordersAlphabetically() {
-        List<Subject> subjects = new ArrayList<>(List.of(new Subject("COMP2019", "SysPro1"),new Subject("COMP2009", "DSA"),new Subject("COMP3009", "DSP")));
+        List<Subject> subjects = new ArrayList<>(List.of(new Subject("COMP2019", "SysPro1"),
+                new Subject("COMP2009", "DSA"), new Subject("COMP3009", "DSP")));
         subjects.sort(Comparator.comparing(Subject::code));
-        List<Subject> expectedList = new ArrayList<>(List.of(new Subject("COMP2009", "DSA"),new Subject("COMP2019", "SysPro1"),new Subject("COMP3009", "DSP")));
+        List<Subject> expectedList = new ArrayList<>(List.of(new Subject("COMP2009", "DSA"),
+                new Subject("COMP2019", "SysPro1"), new Subject("COMP3009", "DSP")));
         assertEquals(expectedList, subjects);
+    }
+
+    @Test
+    void rejectsNullOrBlankName() {
+        assertThrows(IllegalArgumentException.class, () -> new Subject("COMP2021", null));
+        assertThrows(IllegalArgumentException.class, () -> new Subject("COMP2021", "  "));
     }
 }
