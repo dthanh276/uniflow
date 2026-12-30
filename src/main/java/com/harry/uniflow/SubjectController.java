@@ -1,8 +1,13 @@
 package com.harry.uniflow;
 
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import java.util.Optional;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class SubjectController {
@@ -25,6 +32,15 @@ public class SubjectController {
     public String handleConflict(DuplicateSubjectException e){
         return e.getMessage();
     }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String,String> handleValidation(MethodArgumentNotValidException e){
+        Map<String,String> errors = new HashMap<>();
+        for(FieldError error:e.getBindingResult().getFieldErrors()){
+            errors.put(error.getField(),error.getDefaultMessage());
+        }
+        return errors;
+    }
     @GetMapping("/subjects")
     public List<Subject> getAllSubjects() {
         return subjectRepository.findAll();
@@ -37,7 +53,8 @@ public class SubjectController {
     }
     @PostMapping("/subjects")
     @ResponseStatus(HttpStatus.CREATED)
-    public Subject create(@RequestBody Subject subject){
+    public Subject create(@Valid @RequestBody CreateSubjectRequest request){
+        Subject subject = new Subject(request.code(),request.name());
         subjectRepository.save(subject);
         return subject;
     }

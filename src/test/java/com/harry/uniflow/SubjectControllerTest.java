@@ -4,6 +4,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -58,5 +60,40 @@ public class SubjectControllerTest {
         mockMvc.perform(get("/subjects/COMP9999"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
+    }
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"code\":\"\",\"name\":\"DSA\"}",
+            "{\"code\":\"   \",\"name\":\"DSA\"}",
+            "{\"name\":\"DSA\"}"
+    })
+    void create_noCode_returns400(String json) throws Exception {
+        mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("Code is required"))
+                .andExpect(jsonPath("$.name").doesNotExist());
+    }
+
+    @Test
+    void create_blankName_returns400() throws Exception {
+        mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
+                {"code":"COMP2021","name":""}
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.name").value("Name is required"))
+                .andExpect(jsonPath("$.code").doesNotExist());
+    }
+
+    @Test
+    void create_bothBlank_reportsBothAndSavesNothing() throws Exception {
+        mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
+                {"code":"","name":""}
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("Code is required"))
+                .andExpect(jsonPath("$.name").value("Name is required"));
+
+        mockMvc.perform(get("/subjects"))
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
