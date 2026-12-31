@@ -32,4 +32,12 @@ public class SubjectRepository {
         return subjects.remove(code.toUpperCase()) != null;
     }
 
+    public Optional<Subject> update(String code,String name){
+        String key = code.toUpperCase();
+        if (!subjects.containsKey(key)) return Optional.empty();
+        Subject updated = new Subject(key,name);
+        subjects.put(key,updated);
+        return Optional.of(updated);
+    }
+
 }

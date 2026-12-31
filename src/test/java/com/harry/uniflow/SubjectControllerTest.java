@@ -129,6 +129,55 @@ public class SubjectControllerTest {
         saveComp2021();
         mockMvc.perform(delete("/subjects/COMP2021")).andExpect(status().isNoContent());
 
+        saveComp2021();  // 201 again: the code is free after the delete
+    }
+        @Test
+    void update_existing_returns200AndSavesNewName() throws Exception {
         saveComp2021();
+
+        mockMvc.perform(put("/subjects/COMP2021").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Web Dev"}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("COMP2021"))
+                .andExpect(jsonPath("$.name").value("Web Dev"));
+
+        mockMvc.perform(get("/subjects/COMP2021"))
+                .andExpect(jsonPath("$.name").value("Web Dev"));
+    }
+
+    @Test
+    void update_unknownCode_returns404AndCreatesNothing() throws Exception {
+        mockMvc.perform(put("/subjects/COMP9999").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Web Dev"}
+                """))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/subjects/COMP9999")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void update_blankName_returns400AndKeepsOldName() throws Exception {
+        saveComp2021();
+
+        mockMvc.perform(put("/subjects/COMP2021").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":""}
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.name").value("Subject's name is required"));
+
+        mockMvc.perform(get("/subjects/COMP2021"))
+                .andExpect(jsonPath("$.name").value("DSA"));
+    }
+
+    @Test
+    void update_lowercaseCode_returns200WithUppercaseCode() throws Exception {
+        saveComp2021();
+
+        mockMvc.perform(put("/subjects/comp2021").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Web Dev"}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("COMP2021"));
     }
 }
