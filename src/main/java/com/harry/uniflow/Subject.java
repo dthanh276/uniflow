@@ -10,5 +10,6 @@ public record Subject(String code, String name) {
             throw new IllegalArgumentException("name is null");
         if (name.isBlank())
             throw new IllegalArgumentException("name is blank");
+        code = code.toUpperCase();
     }
 }
