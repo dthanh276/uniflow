@@ -12,7 +12,7 @@ public class SubjectRepository {
     private final Map<String, Subject> subjects = new HashMap<>();
 
     public void save(Subject subject) {
-        String code = subject.code().toUpperCase();
+        String code = subject.code();
         if (subjects.containsKey(code))
             throw new DuplicateSubjectException(code);
         subjects.put(code, subject);

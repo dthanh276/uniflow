@@ -10,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-
 public class SubjectControllerTest {
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new SubjectController(new SubjectRepository()))
             .build();
@@ -26,18 +25,19 @@ public class SubjectControllerTest {
 
     }
 
-    @Test 
-    void handleDuplicate() throws Exception{
+    @Test
+    void handleDuplicate() throws Exception {
         mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
-            {"code":"COMP2021","name":"test"}
-            """));
+                {"code":"COMP2021","name":"test"}
+                """));
         mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
-            {"code":"comp2021","name":"test"}
-            """))
-        .andExpect(status().isConflict())
-        .andExpect(content().string("Subject already exists: COMP2021"));
+                {"code":"comp2021","name":"test"}
+                """))
+                .andExpect(status().isConflict())
+                .andExpect(content().string("Subject already exists: COMP2021"));
     }
-        @Test
+
+    @Test
     void getAll_nothingSaved_returnsEmptyList() throws Exception {
         mockMvc.perform(get("/subjects"))
                 .andExpect(status().isOk())
@@ -61,6 +61,7 @@ public class SubjectControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "{\"code\":\"\",\"name\":\"DSA\"}",
@@ -96,7 +97,8 @@ public class SubjectControllerTest {
         mockMvc.perform(get("/subjects"))
                 .andExpect(jsonPath("$.length()").value(0));
     }
-        private void saveComp2021() throws Exception {
+
+    private void saveComp2021() throws Exception {
         mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
                 {"code":"COMP2021","name":"DSA"}
                 """))
@@ -129,9 +131,10 @@ public class SubjectControllerTest {
         saveComp2021();
         mockMvc.perform(delete("/subjects/COMP2021")).andExpect(status().isNoContent());
 
-        saveComp2021();  // 201 again: the code is free after the delete
+        saveComp2021(); // 201 again: the code is free after the delete
     }
-        @Test
+
+    @Test
     void update_existing_returns200AndSavesNewName() throws Exception {
         saveComp2021();
 
@@ -177,6 +180,19 @@ public class SubjectControllerTest {
         mockMvc.perform(put("/subjects/comp2021").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Web Dev"}
                 """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("COMP2021"));
+    }
+
+    @Test
+    void create_lowercaseCode_returnsAndStoresUppercase() throws Exception {
+        mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
+                {"code":"comp2021","name":"DSA"}
+                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("COMP2021"));
+
+        mockMvc.perform(get("/subjects/comp2021"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("COMP2021"));
     }

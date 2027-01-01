@@ -51,4 +51,12 @@ class SubjectTest {
         assertThrows(IllegalArgumentException.class, () -> new Subject("COMP2021", null));
         assertThrows(IllegalArgumentException.class, () -> new Subject("COMP2021", "  "));
     }
+
+    @Test
+    void uppercasesCode() {
+        Subject subject = new Subject("comp2021", "DSA");
+
+        assertEquals("COMP2021", subject.code());
+        assertEquals("DSA", subject.name());
+    }
 }
