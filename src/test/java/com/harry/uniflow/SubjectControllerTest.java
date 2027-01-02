@@ -11,9 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 public class SubjectControllerTest {
-    private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new SubjectController(new SubjectRepository()))
+    private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new SubjectController(new SubjectRepository())).setControllerAdvice(new GlobalExceptionHandler())
             .build();
-
+            
     @Test
     void create_Return201() throws Exception {
         mockMvc.perform(post("/subjects").contentType(MediaType.APPLICATION_JSON).content("""
